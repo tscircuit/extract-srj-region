@@ -1151,4 +1151,44 @@ describe("extractSrjRegion", () => {
       },
     ])
   })
+
+  test("excludes degenerate zero-width or zero-height rect obstacles outside crop while retaining crossing ones", () => {
+    const srj = createSrj({
+      bounds: { minX: -100, maxX: 100, minY: -100, maxY: 100 },
+      obstacles: [
+        {
+          obstacleId: "far_zero_width_slot",
+          type: "rect",
+          layers: ["top"],
+          center: { x: 50, y: 50 },
+          width: 0,
+          height: 4,
+          connectedTo: [],
+        },
+        {
+          obstacleId: "far_zero_area_marker",
+          type: "rect",
+          layers: ["top"],
+          center: { x: -40, y: 30 },
+          width: 0,
+          height: 0,
+          connectedTo: [],
+        },
+        {
+          obstacleId: "crossing_zero_width_slot",
+          type: "rect",
+          layers: ["top"],
+          center: { x: 0, y: 0 },
+          width: 0,
+          height: 3,
+          connectedTo: [],
+        },
+      ],
+    })
+
+    const result = extractSrjRegion(srj, crop)
+    expect(result.obstacles.map((obs) => obs.obstacleId)).toEqual([
+      "crossing_zero_width_slot",
+    ])
+  })
 })

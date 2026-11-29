@@ -1,4 +1,5 @@
 import type { SimpleRouteJson } from "@tscircuit/capacity-autorouter"
+import { pointIsInsidePolygon } from "./point-is-inside-polygon"
 
 export type ExtractSrjRegionBounds = SimpleRouteJson["bounds"]
 
@@ -177,39 +178,6 @@ const getBoundsCorners = (bounds: ExtractSrjRegionBounds): Point[] => [
   { x: bounds.maxX, y: bounds.maxY },
   { x: bounds.minX, y: bounds.maxY },
 ]
-
-const pointIsInsidePolygon = (point: Point, polygon: readonly Point[]) => {
-  let previous = polygon.at(-1)
-  if (!previous) return false
-  let inside = false
-  for (const current of polygon) {
-    const cross =
-      (point.y - previous.y) * (current.x - previous.x) -
-      (point.x - previous.x) * (current.y - previous.y)
-    const dot =
-      (point.x - previous.x) * (current.x - previous.x) +
-      (point.y - previous.y) * (current.y - previous.y)
-    const squaredLength =
-      (current.x - previous.x) ** 2 + (current.y - previous.y) ** 2
-    if (
-      Math.abs(cross) <= EPSILON &&
-      dot >= -EPSILON &&
-      dot <= squaredLength + EPSILON
-    ) {
-      return true
-    }
-
-    const crossesRay =
-      current.y > point.y !== previous.y > point.y &&
-      point.x <
-        ((previous.x - current.x) * (point.y - current.y)) /
-          (previous.y - current.y) +
-          current.x
-    if (crossesRay) inside = !inside
-    previous = current
-  }
-  return inside
-}
 
 const polygonIntersectsBounds = (
   polygon: readonly Point[],
